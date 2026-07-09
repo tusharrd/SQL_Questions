@@ -1,0 +1,15 @@
+SELECT 
+    date,
+    resource_id,
+    COALESCE(MAX(CASE WHEN is_clock_in = 1 THEN start_time END), MIN(start_time)) AS clock_in_time,
+    COALESCE(MAX(CASE WHEN is_clock_out = 1 THEN end_time END), MAX(end_time))   AS clock_out_time,
+    ROUND(SUM(
+        CASE 
+            WHEN julianday(end_time) > julianday(start_time) 
+            THEN (julianday(end_time) - julianday(start_time)) * 24 
+            ELSE 0 
+        END
+    ), 2) AS worked_hours
+FROM test_de
+GROUP BY date, resource_id
+ORDER BY date, resource_id;
